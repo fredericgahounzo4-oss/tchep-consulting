@@ -1,0 +1,118 @@
+# TCHEP Consulting Services — site complet (React + Django)
+
+- `frontend/` : le site React existant (mise en page inchangée) ;
+- `backend/`  : API Django + administration. Gère les formations, rentrées, annexes, événements, coordonnées du centre, et **reçoit les préinscriptions et les messages de contact**.
+
+## Principe « rien ne casse »
+Le site contient toujours son contenu d'origine (`frontend/src/data/*`). Au chargement, il le remplace par celui de l'API (`GET /api/site/`). Si l'API est absente ou en panne, le site s'affiche normalement avec le contenu intégré ; seuls les deux formulaires affichent alors un message invitant à appeler le centre. Si l'API renvoie une liste vide pour les formations, domaines, niveaux ou rentrées, le contenu intégré est conservé pour ces listes.
+
+## Démarrage en développement
+```bash
+# 1. Backend
+cd backend
+python -m venv .venv && source .venv/bin/activate        # Windows : .venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env                                      # puis adaptez-le
+python manage.py migrate
+python manage.py seed_site                                # charge les 88 formations, rentrées, annexes, événements…
+python manage.py createsuperuser
+python manage.py runserver                                # http://localhost:8000  (admin : /admin/)
+
+# 2. Frontend (autre terminal)
+cd frontend
+npm install
+npm run dev                                               # http://localhost:5173 (redirige /api vers Django)
+```
+`seed_site` peut être relancé sans danger : il n'écrase pas ce que vous avez modifié (sauf avec `--force`).
+
+## Administration (`/admin/`)
+| Menu | Usage |
+|---|---|
+| Informations du centre | nom, adresse, e-mail, téléphones (lignes 1 et 2), coordonnées GPS |
+| Formations / Domaines / Niveaux | ajouter, masquer (« publiée »), ordonner, ajouter une photo |
+| Rentrées, Annexes, Pièces à fournir, Avantages | pages Intégration et Notre centre |
+| Événements / Rubriques | page Actualités (le 1er par « ordre » est « À la une ») |
+| **Préinscriptions** | suivi (Nouveau → Contacté → Confirmée), recherche, filtres, export CSV pour Excel |
+| **Messages de contact** | lecture, marquage « traité », export CSV |
+
+Les modifications apparaissent sur le site en moins d'une minute.
+
+**Rentrées** : une date passée disparaît d'elle-même du site et de la préinscription (l'API ne renvoie que les rentrées à venir, et refuse une rentrée passée) ; la suivante devient « Prochaine rentrée ». Il suffit d'ajouter les nouvelles dates dans l'administration.
+
+## API
+| Méthode | Adresse | Description |
+|---|---|---|
+| GET | `/api/site/` | tout le contenu du site en un appel |
+| GET | `/api/formations/` (`?q=&domain=&level=&ordering=name`) et `/api/formations/<slug>/` | catalogue |
+| GET | `/api/domains/` `/api/levels/` `/api/rentrees/` `/api/annexes/` `/api/school/` `/api/events/` (`?tag=`) `/api/event-tags/` | listes |
+| POST | `/api/preinscriptions/` | enregistre une préinscription, renvoie `{reference, …}` |
+| POST | `/api/contact/` | enregistre un message |
+| GET | `/api/health/` | contrôle de disponibilité |
+
+Erreurs de validation : `400 {"detail": "...", "errors": {"champ": ["message"]}}`. Trop de requêtes : `429`.
+
+Préinscription, corps JSON : `nom, prenoms, naissance (AAAA-MM-JJ), lieu?, email, telephone, nationalite, adresse?, centre ("principal" ou nom d'une annexe), rentree (AAAA-MM-JJ), formation (slug)`.
+
+Protections : limite d'envoi par IP (`FORM_THROTTLE_RATE`, 10/heure par défaut), champ piège anti-robots, validation côté serveur identique à celle du formulaire, exports CSV protégés contre l'injection de formules, API sans cookies (donc pas de CSRF).
+
+## E-mails
+À chaque préinscription : un e-mail au centre (`NOTIFY_EMAILS`, sinon l'adresse du centre) et un accusé de réception au candidat. Chaque message de contact est aussi transmis au centre. Par défaut, les e-mails s'affichent dans la console du serveur ; en production, configurez le SMTP dans `.env`. Un échec d'envoi n'empêche jamais l'enregistrement de la demande.
+
+## Tests
+```bash
+cd backend && DJANGO_DEBUG=1 python manage.py test      # 29 tests
+cd frontend && npm run build                            # TypeScript + build
+```
+
+## Production
+**Option A — un seul serveur (recommandé).** Django sert l'API, l'administration et le site compilé :
+```bash
+cd frontend && npm ci && npm run build
+cd ../backend && python manage.py collectstatic --noinput
+DJANGO_DEBUG=0 DJANGO_SECRET_KEY=... DJANGO_ALLOWED_HOSTS=votre-domaine.tg DJANGO_SECURE=1 \
+  gunicorn config.wsgi:application --bind 0.0.0.0:8000
+```
+Avec Docker : `DJANGO_SECRET_KEY=... docker compose up --build` (PostgreSQL inclus ; fichiers Docker non testés dans l'environnement de livraison).
+Derrière un proxy (Nginx…), définissez `NUM_PROXIES=1` pour que la limitation d'envoi voie la vraie IP.
+
+**Option B — deux domaines.** Construisez le frontend avec `VITE_API_URL=https://api.votre-domaine.tg/api` et déclarez son adresse dans `CORS_ALLOWED_ORIGINS`.
+
+Les photos téléversées vont dans `MEDIA_ROOT` : sauvegardez ce dossier (ou utilisez un volume Docker).
+
+## Ce qui a changé dans le frontend
+Ajouts : `src/api.ts`, `src/context/SiteData.tsx`, proxy dans `vite.config.ts`. Les pages lisent leurs données via `useSite()` au lieu d'importer directement `src/data/*` (conservé comme contenu de secours). Les formulaires Contact et Préinscription envoient réellement leurs données. Les textes « maquette » / « aucune préinscription n'est transmise » ont été remplacés, car ils seraient devenus faux. Styles et mise en page : inchangés.
+
+
+## Publier sur GitHub puis Render
+
+### 1. GitHub
+Depuis le dossier du projet (celui qui contient `backend/`, `frontend/` et `render.yaml`) :
+```bash
+git init
+git add .
+git commit -m "Site TCHEP Consulting Services (React + Django)"
+git branch -M main
+git remote add origin https://github.com/VOTRE-COMPTE/tchep-consulting.git   # dépôt créé vide sur github.com
+git push -u origin main
+```
+Le fichier `.gitignore` exclut `.env`, la base locale et `node_modules` : aucun secret n'est publié. Ne les ajoutez jamais au dépôt.
+
+### 2. Render
+1. Sur render.com : **New → Blueprint**, connectez GitHub et choisissez le dépôt. Render lit `render.yaml` et crée le site (Docker) et la base PostgreSQL.
+2. Renseignez les variables demandées : `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD` (compte administrateur créé au premier démarrage). `BREVO_API_KEY` peut rester vide pour l'instant.
+3. Lancez le déploiement (5 à 10 minutes la première fois). Le site est ensuite sur `https://tchep-consulting.onrender.com` (l'adresse exacte est affichée dans Render) et l'administration sur `/admin/`.
+4. À chaque `git push` sur `main`, Render redéploie automatiquement. Le contenu initial n'est chargé qu'une fois ; vos modifications faites dans l'administration ne sont jamais écrasées.
+
+### Limites du plan gratuit de Render (à connaître)
+| Limite | Conséquence | Solution |
+|---|---|---|
+| Le site s'endort après 15 min sans visite | la première visite suivante met environ 1 minute à répondre | plan payant |
+| Disque éphémère | **les photos téléversées dans l'administration sont perdues à chaque redémarrage** | plan payant avec disque persistant (`MEDIA_ROOT`), ou stockage externe (Cloudinary, S3). Les photos déjà dans le site (`frontend/public/assets`) ne sont pas concernées |
+| Ports SMTP bloqués (25, 465, 587) | les e-mails par SMTP ne partent pas | utiliser l'API Brevo (`BREVO_API_KEY`) ou un plan payant |
+| Pas de shell | pas de `createsuperuser` à la main | compte créé par les variables `DJANGO_SUPERUSER_*` |
+| Base PostgreSQL gratuite limitée dans le temps | elle expire ; Render prévient par e-mail | passer la base en plan payant avant l'échéance |
+
+Les préinscriptions et messages sont dans PostgreSQL : ils survivent aux redémarrages. Exportez-les régulièrement en CSV depuis l'administration.
+
+### E-mails avec Brevo (gratuit)
+Créez un compte sur brevo.com, validez l'adresse d'expéditeur (celle de `DEFAULT_FROM_EMAIL`), générez une clé API (SMTP & API → Clés API) et ajoutez-la dans Render sous `BREVO_API_KEY`. Sans clé, les e-mails sont simplement écrits dans les journaux de Render et les demandes sont quand même enregistrées.

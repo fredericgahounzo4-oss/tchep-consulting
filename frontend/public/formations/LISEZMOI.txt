@@ -1,0 +1,13 @@
+Mettez ici vos propres photos de formations.
+
+Nom du fichier = identifiant de la formation + ".jpg"
+Exemples :
+  cuisine-patisserie-formation.jpg
+  plomberie-sanitaire-cap.jpg
+  genie-civil-bt.jpg
+
+L'identifiant (slug) est visible dans l'adresse de la page d'une formation :
+  http://localhost:5173/formations/<identifiant>
+
+Si le fichier existe, il remplace automatiquement le visuel par défaut.
+Taille conseillée : 800 x 500 px, format JPG.

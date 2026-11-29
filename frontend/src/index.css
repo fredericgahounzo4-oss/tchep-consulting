@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-surface text-ink font-body antialiased; }
+  .material-symbols-outlined {
+    font-family: 'Material Symbols Outlined Variable', sans-serif; font-weight: normal; font-style: normal;
+    font-feature-settings: 'liga'; -webkit-font-feature-settings: 'liga'; -webkit-font-smoothing: antialiased;
+    display: inline-block; width: 1em; height: 1em; line-height: 1; overflow: hidden;
+    white-space: nowrap; direction: ltr; vertical-align: middle; user-select: none;
+  }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-7xl px-6; }
+  .btn { @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded px-6 py-3 font-semibold text-sm transition-colors duration-150 ease-out; }
+  .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark; }
+  .btn-light { @apply btn bg-white text-brand hover:bg-surface-mid; }
+  .btn-outline { @apply btn border border-line bg-white text-ink hover:bg-surface-mid; }
+  .btn-dark { @apply btn border border-navy-line bg-navy-elevated text-white hover:bg-navy-line; }
+  .field { @apply w-full rounded border border-line bg-surface-low px-4 py-2.5 text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20; }
+  .label { @apply mb-1 block text-xs font-semibold text-ink; }
+  .card { @apply rounded-md border border-line bg-white shadow-sm; }
+}
+
+/* Barre du haut : change de couleur toutes les 5 secondes (4 couleurs, cycle de 20 s) */
+@keyframes topbar-colors {
+  0%, 20%   { background-color: #011E2C; }
+  25%, 45%  { background-color: #04415F; }
+  50%, 70%  { background-color: #0B6FA4; }
+  75%, 95%  { background-color: #0A7A94; }
+  100%      { background-color: #011E2C; }
+}
+.topbar-animated {
+  background-color: #011E2C;
+  animation: topbar-colors 20s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .topbar-animated { animation: none; }
+}

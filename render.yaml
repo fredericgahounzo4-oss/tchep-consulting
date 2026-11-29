@@ -1,0 +1,39 @@
+# Blueprint Render : crée le site (Docker) + la base PostgreSQL en un clic.
+databases:
+  - name: tchep-db
+    plan: free
+    databaseName: tchep
+    user: tchep
+
+services:
+  - type: web
+    name: tchep-consulting
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health/
+    envVars:
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: DJANGO_SECURE
+        value: "1"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tchep-db
+          property: connectionString
+      # Compte administrateur créé au premier démarrage (renseignés à la création du Blueprint)
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      # E-mails (facultatif) : sur le plan gratuit, utilisez l'API Brevo (le SMTP est bloqué)
+      - key: BREVO_API_KEY
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        value: TCHEP Consulting Services <tchepconsulting@gmail.com>
+      - key: NOTIFY_EMAILS
+        value: tchepconsulting@gmail.com
