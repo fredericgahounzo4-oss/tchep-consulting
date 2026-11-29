@@ -93,9 +93,14 @@ TEMPLATES = [
 
 DATABASES = {
     "default": dj_database_url.config(
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}", conn_max_age=600
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+        conn_health_checks=True,  # Neon met sa base en veille : on revalide la connexion avant de la réutiliser
     )
 }
+# Neon : l'adresse « pooled » (…-pooler…) passe par PgBouncer, qui n'accepte pas les curseurs côté serveur.
+if "-pooler" in (DATABASES["default"].get("HOST") or ""):
+    DATABASES["default"]["DISABLE_SERVER_SIDE_CURSORS"] = True
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -123,6 +128,12 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
+# Photos téléversées (formations, événements, annexes) sur Cloudinary quand CLOUDINARY_URL est défini
+# (cloudinary://clé:secret@nom-du-cloud). Sinon : dossier local MEDIA_ROOT.
+CLOUDINARY_ENABLED = bool(env("CLOUDINARY_URL"))
+if CLOUDINARY_ENABLED:
+    INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
+    STORAGES["default"] = {"BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"}
 if FRONTEND_DIST.is_dir():
     WHITENOISE_ROOT = FRONTEND_DIST
 

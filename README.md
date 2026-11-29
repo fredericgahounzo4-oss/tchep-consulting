@@ -77,7 +77,7 @@ Derrière un proxy (Nginx…), définissez `NUM_PROXIES=1` pour que la limitatio
 
 **Option B — deux domaines.** Construisez le frontend avec `VITE_API_URL=https://api.votre-domaine.tg/api` et déclarez son adresse dans `CORS_ALLOWED_ORIGINS`.
 
-Les photos téléversées vont dans `MEDIA_ROOT` : sauvegardez ce dossier (ou utilisez un volume Docker).
+Les photos téléversées vont sur Cloudinary si `CLOUDINARY_URL` est défini, sinon dans `MEDIA_ROOT` (à sauvegarder).
 
 ## Ce qui a changé dans le frontend
 Ajouts : `src/api.ts`, `src/context/SiteData.tsx`, proxy dans `vite.config.ts`. Les pages lisent leurs données via `useSite()` au lieu d'importer directement `src/data/*` (conservé comme contenu de secours). Les formulaires Contact et Préinscription envoient réellement leurs données. Les textes « maquette » / « aucune préinscription n'est transmise » ont été remplacés, car ils seraient devenus faux. Styles et mise en page : inchangés.
@@ -97,22 +97,34 @@ git push -u origin main
 ```
 Le fichier `.gitignore` exclut `.env`, la base locale et `node_modules` : aucun secret n'est publié. Ne les ajoutez jamais au dépôt.
 
-### 2. Render
-1. Sur render.com : **New → Blueprint**, connectez GitHub et choisissez le dépôt. Render lit `render.yaml` et crée le site (Docker) et la base PostgreSQL.
-2. Renseignez les variables demandées : `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD` (compte administrateur créé au premier démarrage). `BREVO_API_KEY` peut rester vide pour l'instant.
-3. Lancez le déploiement (5 à 10 minutes la première fois). Le site est ensuite sur `https://tchep-consulting.onrender.com` (l'adresse exacte est affichée dans Render) et l'administration sur `/admin/`.
+### 2. Neon (base de données PostgreSQL)
+1. Créez un compte sur neon.com (gratuit, sans carte bancaire) puis un projet (région la plus proche de vos visiteurs, par ex. Europe).
+2. Sur le tableau de bord, bouton **Connect** : copiez l'adresse de connexion (`postgresql://…neon.tech/neondb?sslmode=require`). Gardez-la secrète.
+3. C'est cette adresse qui sera la valeur de `DATABASE_URL`. Les tables sont créées automatiquement au premier démarrage.
+
+Le plan gratuit n'a pas de date d'expiration. Neon met la base en veille après 5 minutes sans activité : la première requête suivante prend moins d'une seconde de plus. Le projet revalide la connexion tout seul (aucune erreur à prévoir).
+
+### 3. Cloudinary (photos téléversées dans l'administration)
+1. Créez un compte sur cloudinary.com (gratuit : 25 crédits par mois, soit environ 25 Go de stockage ou de bande passante).
+2. **Settings → API Keys** : copiez l'**API Environment variable**, de la forme `cloudinary://123456789:abcdef@nom-du-cloud`. C'est la valeur de `CLOUDINARY_URL`.
+3. Une fois configurée, les photos ajoutées aux formations, événements et annexes dans l'administration sont envoyées sur Cloudinary et **survivent aux redémarrages de Render**. Sans `CLOUDINARY_URL`, elles sont stockées dans `backend/media` (dev local).
+
+Les photos déjà présentes dans le site (`frontend/public/assets`) ne passent pas par Cloudinary.
+
+### 4. Render
+1. Sur render.com : **New → Blueprint**, connectez GitHub et choisissez le dépôt. Render lit `render.yaml` et crée le site (Docker).
+2. Renseignez les variables demandées : `DATABASE_URL` (Neon), `CLOUDINARY_URL`, `DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD` (compte administrateur créé au premier démarrage). `BREVO_API_KEY` peut rester vide pour l'instant.
+3. Lancez le déploiement (5 à 10 minutes la première fois). Le site est ensuite sur `https://tchep-consulting.onrender.com` (adresse exacte affichée dans Render) et l'administration sur `/admin/`.
 4. À chaque `git push` sur `main`, Render redéploie automatiquement. Le contenu initial n'est chargé qu'une fois ; vos modifications faites dans l'administration ne sont jamais écrasées.
 
-### Limites du plan gratuit de Render (à connaître)
+### Limites du plan gratuit de Render
 | Limite | Conséquence | Solution |
 |---|---|---|
 | Le site s'endort après 15 min sans visite | la première visite suivante met environ 1 minute à répondre | plan payant |
-| Disque éphémère | **les photos téléversées dans l'administration sont perdues à chaque redémarrage** | plan payant avec disque persistant (`MEDIA_ROOT`), ou stockage externe (Cloudinary, S3). Les photos déjà dans le site (`frontend/public/assets`) ne sont pas concernées |
 | Ports SMTP bloqués (25, 465, 587) | les e-mails par SMTP ne partent pas | utiliser l'API Brevo (`BREVO_API_KEY`) ou un plan payant |
 | Pas de shell | pas de `createsuperuser` à la main | compte créé par les variables `DJANGO_SUPERUSER_*` |
-| Base PostgreSQL gratuite limitée dans le temps | elle expire ; Render prévient par e-mail | passer la base en plan payant avant l'échéance |
 
-Les préinscriptions et messages sont dans PostgreSQL : ils survivent aux redémarrages. Exportez-les régulièrement en CSV depuis l'administration.
+Les données (préinscriptions, messages, contenu) sont dans Neon et les photos dans Cloudinary : rien n'est perdu quand Render redémarre. Exportez quand même les préinscriptions en CSV de temps en temps.
 
 ### E-mails avec Brevo (gratuit)
 Créez un compte sur brevo.com, validez l'adresse d'expéditeur (celle de `DEFAULT_FROM_EMAIL`), générez une clé API (SMTP & API → Clés API) et ajoutez-la dans Render sous `BREVO_API_KEY`. Sans clé, les e-mails sont simplement écrits dans les journaux de Render et les demandes sont quand même enregistrées.

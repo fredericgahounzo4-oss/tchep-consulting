@@ -7,3 +7,5 @@ dj-database-url>=2.2
 Pillow>=10.4
 psycopg[binary]>=3.2
 django-anymail[brevo]>=12.0
+cloudinary>=1.40
+django-cloudinary-storage>=0.3

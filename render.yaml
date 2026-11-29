@@ -1,10 +1,4 @@
-# Blueprint Render : crée le site (Docker) + la base PostgreSQL en un clic.
-databases:
-  - name: tchep-db
-    plan: free
-    databaseName: tchep
-    user: tchep
-
+# Blueprint Render : crée le site (Docker). Base de données = Neon, photos = Cloudinary.
 services:
   - type: web
     name: tchep-consulting
@@ -19,18 +13,20 @@ services:
         value: "1"
       - key: DJANGO_SECRET_KEY
         generateValue: true
+      # Neon : adresse de connexion copiée depuis le tableau de bord Neon (postgresql://…neon.tech/…?sslmode=require)
       - key: DATABASE_URL
-        fromDatabase:
-          name: tchep-db
-          property: connectionString
-      # Compte administrateur créé au premier démarrage (renseignés à la création du Blueprint)
+        sync: false
+      # Cloudinary : cloudinary://API_KEY:API_SECRET@CLOUD_NAME (Cloudinary → Settings → API Keys)
+      - key: CLOUDINARY_URL
+        sync: false
+      # Compte administrateur créé au premier démarrage
       - key: DJANGO_SUPERUSER_USERNAME
         sync: false
       - key: DJANGO_SUPERUSER_EMAIL
         sync: false
       - key: DJANGO_SUPERUSER_PASSWORD
         sync: false
-      # E-mails (facultatif) : sur le plan gratuit, utilisez l'API Brevo (le SMTP est bloqué)
+      # E-mails (facultatif) : sur le plan gratuit de Render, utilisez l'API Brevo (le SMTP est bloqué)
       - key: BREVO_API_KEY
         sync: false
       - key: DEFAULT_FROM_EMAIL
