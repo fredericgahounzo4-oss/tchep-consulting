@@ -34,12 +34,12 @@ function TopBar() {
 
 export function Brand({ small = false }: { small?: boolean }) {
   return (
-    <Link to="/" className="flex shrink-0 items-center gap-2">
-      <img src="/assets/logo-tc.jpeg" alt="Logo TC Consulting" className="h-12 w-auto rounded bg-white object-contain" />
+    <Link to="/" className="flex min-w-0 items-center gap-2">
+      <img src="/assets/logo-tc.jpeg" alt="Logo TC Consulting" className="h-10 w-auto shrink-0 rounded bg-white object-contain sm:h-12" />
       <span className="font-display font-bold leading-tight tracking-tight text-ink">
-        <span className={small ? 'text-sm' : 'text-base'}>TCHEP</span>
+        <span className={small ? 'text-sm' : 'text-sm sm:text-base'}>TCHEP</span>
         <br />
-        <span className="text-[11px] tracking-widest text-brand">CONSULTING SERVICES</span>
+        <span className="text-[9px] tracking-wider text-brand sm:text-[11px] sm:tracking-widest">CONSULTING SERVICES</span>
       </span>
     </Link>
   )
@@ -57,21 +57,24 @@ function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-white">
-      <div className="container-page flex items-center justify-between gap-6 py-3">
+      <div className="container-page flex items-center justify-between gap-2 py-3 sm:gap-6">
         <Brand />
         <nav aria-label="Navigation principale" className="hidden items-center gap-5 xl:flex">
           {NAV.map((n) => (
             <NavLink key={n.to} to={n.to} end={n.end} className={link}>{n.label}</NavLink>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
-          <Link to="/preinscription" className="btn-primary !px-5 !py-2 uppercase tracking-wide">Je m’inscris</Link>
+        <div className="flex shrink-0 items-center gap-2">
+          <Link to="/preinscription" className="btn-primary !px-3 !py-2 text-xs normal-case tracking-normal sm:!px-5 sm:text-sm sm:uppercase sm:tracking-wide">
+            <span className="sm:hidden">S’inscrire</span>
+            <span className="hidden sm:inline">Je m’inscris</span>
+          </Link>
           <button
             type="button"
             aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
             aria-expanded={open}
             onClick={() => setOpen((o) => !o)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded border border-line xl:hidden"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded border border-line xl:hidden"
           >
             <Icon name={open ? 'close' : 'menu'} className="text-2xl" />
           </button>
