@@ -56,11 +56,6 @@ export default function Home() {
               <Link to="/formations" className="btn-primary !py-3.5">Découvrir nos formations <Icon name="arrow_forward" className="text-lg" /></Link>
               <Link to="/preinscription" className="btn-dark !py-3.5">Se préinscrire</Link>
             </div>
-            <div className="flex flex-wrap items-center gap-6 pt-2 text-xs font-semibold text-muted-dark">
-              <span className="inline-flex items-center gap-1"><Icon name="school" className="text-lg" />{formations.length} formations</span>
-              <Link to="/centres" className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-white"><Icon name="location_on" className="text-lg" />Lomé · Agoè Légbassito</Link>
-              <span className="inline-flex items-center gap-1"><Icon name="verified" className="text-lg" />Niveau requis : {school.requiredLevel}</span>
-            </div>
           </div>
           <div className="relative flex flex-col justify-center gap-4 lg:col-span-7">
             <HeroVideo src="/assets/hero.mp4" poster="/assets/hero-poster.jpg" title="Présentation de TCHEP Consulting Services" />
