@@ -57,6 +57,11 @@ class PreinscriptionApiTests(SeededTestCase):
             self.assertIn(field, errors)
         self.assertEqual(Preinscription.objects.count(), 0)
 
+    def test_behind_proxy_with_several_forwarded_ips(self):
+        r = self.client.post(URL, payload(), format="json", HTTP_X_FORWARDED_FOR="41.207.1.1, 10.20.30.40")
+        self.assertEqual(r.status_code, 201, r.content)
+        self.assertEqual(Preinscription.objects.get().ip_address, "41.207.1.1")
+
     def test_past_rentree_rejected(self):
         from datetime import date
 

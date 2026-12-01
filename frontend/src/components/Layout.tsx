@@ -101,10 +101,10 @@ function Header() {
 }
 
 function Footer() {
-  const { school } = useSite()
+  const { school, annexes } = useSite()
   return (
     <footer className="bg-navy text-white">
-      <div className="container-page grid grid-cols-1 gap-10 py-12 md:grid-cols-2 lg:grid-cols-12">
+      <div className="container-page grid grid-cols-1 gap-8 py-10 md:grid-cols-2 md:gap-10 md:py-12 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-4">
           <img src="/assets/logo-tc.jpeg" alt="Logo TC Consulting" className="h-12 w-auto rounded bg-white object-contain" />
           <div>
@@ -118,7 +118,7 @@ function Footer() {
         </div>
         <div className="space-y-4 lg:col-span-3">
           <h3 className="font-bold">Liens utiles</h3>
-          <ul className="space-y-2 text-sm text-muted-dark">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm text-muted-dark md:grid-cols-1">
             {NAV.map((n) => (
               <li key={n.to}><Link to={n.to} className="hover:text-white">{n.label}</Link></li>
             ))}
@@ -143,6 +143,9 @@ function Footer() {
               <a href={`mailto:${school.email}`} className="inline-flex items-center gap-1 hover:text-white"><Icon name="mail" className="text-base" />{school.email}</a>
             </p>
             <p>{school.address}</p>
+            {annexes.length > 0 && (
+              <p><span className="font-semibold text-white">Annexes :</span> {annexes.map((a) => a.name).join(' · ')}</p>
+            )}
           </div>
         </div>
         <div className="space-y-4 lg:col-span-2">

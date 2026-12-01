@@ -1,3 +1,4 @@
+import ipaddress
 import re
 
 MONTHS_FR = [
@@ -38,8 +39,33 @@ def tel_from_phone(phone: str) -> str:
     return f"tel:{cleaned}" if cleaned else ""
 
 
-def client_ip(request) -> str | None:
-    """Adresse IP du client (respecte NUM_PROXIES de DRF)."""
-    from rest_framework.throttling import BaseThrottle
+def _valid_ip(value: str) -> str | None:
+    try:
+        return str(ipaddress.ip_address(value.strip()))
+    except ValueError:
+        return None
 
-    return BaseThrottle().get_ident(request) or None
+
+def client_ip(request) -> str | None:
+    """
+    Adresse IP du visiteur, toujours une IP valide (ou None).
+
+    Derrière un proxy (Render…), X-Forwarded-For contient une liste « client, proxy1, proxy2 » :
+    PostgreSQL refuse cette liste dans un champ IP, d'où l'extraction d'une seule adresse.
+    Si NUM_PROXIES est défini, on prend l'adresse ajoutée par le dernier proxy de confiance ;
+    sinon la première de la liste, puis REMOTE_ADDR.
+    """
+    from django.conf import settings
+
+    forwarded = [a.strip() for a in request.META.get("HTTP_X_FORWARDED_FOR", "").split(",") if a.strip()]
+    num_proxies = settings.REST_FRAMEWORK.get("NUM_PROXIES")
+    candidates = []
+    if forwarded:
+        if num_proxies and len(forwarded) >= num_proxies:
+            candidates.append(forwarded[-num_proxies])
+        candidates.append(forwarded[0])
+    candidates.append(request.META.get("REMOTE_ADDR", ""))
+    for candidate in candidates:
+        if ip := _valid_ip(candidate):
+            return ip
+    return None

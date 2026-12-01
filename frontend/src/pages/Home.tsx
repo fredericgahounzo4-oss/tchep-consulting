@@ -37,7 +37,7 @@ const QUICK = [
 ]
 
 export default function Home() {
-  const { school, formations, nextRentree, rentrees } = useSite()
+  const { school, formations, nextRentree, rentrees, annexes } = useSite()
   const r = nextRentree
   const exists = new Set(formations.map((f) => f.slug))
   return (
@@ -171,6 +171,31 @@ export default function Home() {
           </article>
         ))}
       </section>
+
+      {annexes.length > 0 && (
+        <section className="container-page pb-12">
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-brand">Sites annexes</span>
+          <h2 className="mt-1 font-display text-[28px] font-bold lg:text-4xl">Nos annexes près de chez vous</h2>
+          <p className="mt-2 max-w-2xl text-muted">En plus du centre principal, {school.name} est présent dans plusieurs quartiers de Lomé et des environs.</p>
+          <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {annexes.map((a) => (
+              <li key={a.name}>
+                <Link to="/centres" className="group block overflow-hidden rounded-md border border-line bg-white transition-shadow hover:shadow-md">
+                  {a.img ? (
+                    <img src={a.img} alt={`Annexe de ${a.name}`} loading="lazy" style={{ objectPosition: 'center 30%' }} className="aspect-[16/9] w-full object-cover sm:aspect-[4/3]" />
+                  ) : (
+                    <div className="flex aspect-[16/9] w-full items-center justify-center bg-surface-low sm:aspect-[4/3]"><Icon name="location_on" className="text-5xl text-brand" /></div>
+                  )}
+                  <span className="flex items-center justify-between gap-2 p-4 font-semibold group-hover:text-brand">
+                    <span className="inline-flex items-center gap-2"><Icon name="location_on" className="text-xl text-brand" />Annexe de {a.name}</span>
+                    <Icon name="arrow_forward" className="text-lg" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="border-t border-line bg-surface-low">
         <div className="container-page grid grid-cols-1 items-center gap-10 py-10 lg:grid-cols-12">

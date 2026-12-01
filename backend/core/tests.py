@@ -10,7 +10,7 @@ from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 
 from core.models import Rentree
-from core.utils import day_month_fr, full_date_fr, tel_from_phone
+from core.utils import client_ip, day_month_fr, full_date_fr, tel_from_phone
 
 
 class SeededTestCase(TestCase):
@@ -35,6 +35,27 @@ class SeedIfEmptyTests(TestCase):
         Formation.objects.filter(slug="anglais-langues").delete()
         call_command("seed_site", "--if-empty", verbosity=0)
         self.assertEqual(Formation.objects.count(), 87)
+
+
+class ClientIpTests(TestCase):
+    """Régression : sur Render, X-Forwarded-For contient plusieurs adresses et PostgreSQL rejetait la valeur (erreur 500)."""
+
+    def ip(self, **meta):
+        from django.test import RequestFactory
+
+        return client_ip(RequestFactory().get("/", **meta))
+
+    def test_variants(self):
+        self.assertEqual(self.ip(HTTP_X_FORWARDED_FOR="41.207.1.1, 10.20.30.40"), "41.207.1.1")
+        self.assertEqual(self.ip(HTTP_X_FORWARDED_FOR="41.207.1.1"), "41.207.1.1")
+        self.assertEqual(self.ip(HTTP_X_FORWARDED_FOR="2a05:d014::1, 10.0.0.1"), "2a05:d014::1")
+        self.assertEqual(self.ip(HTTP_X_FORWARDED_FOR="n'importe quoi", REMOTE_ADDR="1.2.3.4"), "1.2.3.4")
+        self.assertEqual(self.ip(REMOTE_ADDR="9.9.9.9"), "9.9.9.9")
+        self.assertIsNone(self.ip(REMOTE_ADDR=""))
+
+    @override_settings(REST_FRAMEWORK={**__import__("django.conf", fromlist=["settings"]).settings.REST_FRAMEWORK, "NUM_PROXIES": 1})
+    def test_num_proxies_takes_last_trusted(self):
+        self.assertEqual(self.ip(HTTP_X_FORWARDED_FOR="6.6.6.6, 41.207.1.1"), "41.207.1.1")
 
 
 class UtilsTests(TestCase):

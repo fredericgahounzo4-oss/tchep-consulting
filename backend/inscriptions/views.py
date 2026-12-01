@@ -1,9 +1,9 @@
 from django.db import transaction
 from rest_framework import status
 from rest_framework.response import Response
-from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from core.throttling import FormThrottle
 from core.utils import client_ip
 
 from .notifications import notify_new_preinscription
@@ -14,7 +14,7 @@ class PreinscriptionCreateView(APIView):
     """POST /api/preinscriptions/ — enregistre une préinscription."""
 
     authentication_classes: list = []
-    throttle_classes = [ScopedRateThrottle]
+    throttle_classes = [FormThrottle]
     throttle_scope = "forms"
 
     def post(self, request):

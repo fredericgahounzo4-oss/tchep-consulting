@@ -18,6 +18,11 @@ class ContactApiTests(SeededTestCase):
         self.assertEqual(len(mail.outbox), 1)
         self.assertEqual(mail.outbox[0].reply_to, ["yao@example.com"])
 
+    def test_behind_proxy_with_several_forwarded_ips(self):
+        r = self.client.post(URL, OK, format="json", HTTP_X_FORWARDED_FOR="41.207.1.1, 10.20.30.40")
+        self.assertEqual(r.status_code, 201)
+        self.assertEqual(ContactMessage.objects.get().ip_address, "41.207.1.1")
+
     def test_create_with_phone_only(self):
         r = self.client.post(URL, {**OK, "email": "", "telephone": "90 12 34 56"}, format="json")
         self.assertEqual(r.status_code, 201)
