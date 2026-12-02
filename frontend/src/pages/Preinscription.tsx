@@ -130,7 +130,7 @@ export default function Preinscription() {
         <div className="card mx-auto max-w-xl space-y-4 p-10 text-center">
           <span className="mx-auto inline-flex h-14 w-14 items-center justify-center rounded-full bg-brand-container text-brand"><Icon name="check_circle" className="text-4xl" /></span>
           <h1 className="font-display text-2xl font-bold">Préinscription envoyée</h1>
-          <p className="text-sm text-muted">Merci {d.prenoms}. Votre demande a bien été transmise au centre.</p>
+          <p className="text-sm text-muted">Merci {d.prenoms}. Votre demande a bien été transmise au centre. Elle ne réserve pas encore de place : l’équipe vous contactera pour confirmer votre inscription à la rentrée du {rentree?.label} {rentree?.year}.</p>
           <p className="rounded-md border border-line bg-surface-low p-3 text-sm">Votre référence : <strong className="font-mono tracking-wide">{reference}</strong><span className="block text-xs text-muted">Conservez-la si vous appelez le centre.</span></p>
           <a href={school.mainTel} className="btn-primary"><Icon name="phone" className="text-lg" />{school.mainPhone}</a>
           <div><Link to="/" className="text-sm font-semibold text-brand hover:underline">Retour à l’accueil</Link></div>

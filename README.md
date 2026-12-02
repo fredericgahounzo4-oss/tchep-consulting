@@ -53,14 +53,14 @@ Erreurs de validation : `400 {"detail": "...", "errors": {"champ": ["message"]}}
 
 Préinscription, corps JSON : `nom, prenoms, naissance (AAAA-MM-JJ), lieu?, email, telephone, nationalite, adresse?, centre ("principal" ou nom d'une annexe), rentree (AAAA-MM-JJ), formation (slug)`.
 
-Protections : limite d'envoi par IP (`FORM_THROTTLE_RATE`, 10/heure par défaut), champ piège anti-robots, validation côté serveur identique à celle du formulaire, exports CSV protégés contre l'injection de formules, API sans cookies (donc pas de CSRF).
+Protections : limite d'envoi par IP (`FORM_THROTTLE_RATE`, 30/heure par défaut : assez large pour les réseaux partagés), champ piège anti-robots, validation côté serveur identique à celle du formulaire, exports CSV protégés contre l'injection de formules, API sans cookies (donc pas de CSRF).
 
 ## E-mails
 À chaque préinscription : un e-mail au centre (`NOTIFY_EMAILS`, sinon l'adresse du centre) et un accusé de réception au candidat. Chaque message de contact est aussi transmis au centre. Par défaut, les e-mails s'affichent dans la console du serveur ; en production, configurez le SMTP dans `.env`. Un échec d'envoi n'empêche jamais l'enregistrement de la demande.
 
 ## Tests
 ```bash
-cd backend && DJANGO_DEBUG=1 python manage.py test      # 29 tests
+cd backend && DJANGO_DEBUG=1 python manage.py test      # 34 tests
 cd frontend && npm run build                            # TypeScript + build
 ```
 

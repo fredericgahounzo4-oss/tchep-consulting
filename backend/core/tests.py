@@ -58,6 +58,13 @@ class ClientIpTests(TestCase):
         self.assertEqual(self.ip(HTTP_X_FORWARDED_FOR="6.6.6.6, 41.207.1.1"), "41.207.1.1")
 
 
+class NullByteTests(SeededTestCase):
+    def test_null_bytes_rejected_not_500(self):
+        for url in ("/api/formations/?q=%00", "/api/formations/%00/", "/api/events/?tag=a%00b"):
+            self.assertEqual(self.client.get(url).status_code, 400, url)
+        self.assertEqual(self.client.get("/api/formations/?q=pharmacie").status_code, 200)
+
+
 class UtilsTests(TestCase):
     def test_french_labels(self):
         self.assertEqual(day_month_fr(date(2026, 12, 1)), "1er décembre")

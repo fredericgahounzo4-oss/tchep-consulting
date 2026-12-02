@@ -9,14 +9,14 @@ const HIGHLIGHTS = [
   { slug: 'cuisine-patisserie-formation', img: 'cuisine-pratique.jpg', title: 'Cuisine & pâtisserie', meta: 'Modulaire · 1 à 9 mois + stage' },
   { slug: 'developpement-web-et-mobile-formation', img: 'developpement-web.jpg', title: 'Développement web et mobile', meta: 'Modulaire · 1 à 9 mois + stage' },
   { slug: 'hotesse-d-accueil-formation', img: 'hotesse-accueil.jpg', title: 'Hôtesse d’accueil', meta: 'Modulaire · 1 à 9 mois + stage' },
-  { slug: 'comptabilite-pratique-audit-finance-formation', img: 'diplomees-comptabilite.jpg', pos: 'center 38%', title: 'Comptabilité (pratique, audit, finance)', meta: 'Modulaire · 1 à 9 mois + stage' },
+  { slug: 'comptabilite-pratique-audit-finance-formation', img: '/formations/comptabilite-pratique-audit-finance-formation.jpg', title: 'Comptabilité (pratique, audit, finance)', meta: 'Modulaire · 1 à 9 mois + stage' },
 ]
 
 const THUMBS = [
-  ['bureau-secretariat.jpg', 'Comptabilité pratique'],
-  ['transport-logistique.jpg', 'Transport & transit'],
-  ['salle-informatique-tc.jpg', 'Informatique'],
-  ['cuisine-classe.jpg', 'Cuisine & pâtisserie'],
+  ['/formations/comptabilite-pratique-audit-finance-formation.jpg', 'Comptabilité pratique'],
+  ['visite-port-lome.jpg', 'Transport & transit'],
+  ['salle-informatique.jpg', 'Informatique'],
+  ['pratique-cuisine.jpg', 'Cuisine & pâtisserie'],
   ['secretariat-medical.jpg', 'Secrétariat médical'],
   ['hotesse-accueil.jpg', 'Hôtesse d’accueil'],
 ]
@@ -37,7 +37,7 @@ const QUICK = [
 ]
 
 export default function Home() {
-  const { school, formations, nextRentree, rentrees } = useSite()
+  const { school, formations, nextRentree, rentrees, annexes } = useSite()
   const r = nextRentree
   const exists = new Set(formations.map((f) => f.slug))
   return (
@@ -62,7 +62,7 @@ export default function Home() {
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {THUMBS.map(([img, t]) => (
                 <div key={t} className="rounded border border-navy-line bg-navy-elevated p-1">
-                  <img src={`/assets/${img}`} alt={t} className="mb-1 h-14 w-full rounded-sm object-cover" />
+                  <img src={img.startsWith('/') ? img : `/assets/${img}`} alt={t} className="mb-1 h-14 w-full rounded-sm object-cover" />
                   <p className="text-[11px] font-semibold leading-tight">{t}</p>
                 </div>
               ))}
@@ -125,7 +125,7 @@ export default function Home() {
           {HIGHLIGHTS.map((h) => (
             <article key={h.title} className="card flex h-full flex-col justify-between overflow-hidden">
               <div>
-                <div className="aspect-[4/3] w-full overflow-hidden bg-surface-mid"><img src={`/assets/${h.img}`} alt={h.title} style={h.pos ? { objectPosition: h.pos } : undefined} className="h-full w-full object-cover" /></div>
+                <div className="aspect-[4/3] w-full overflow-hidden bg-surface-mid"><img src={h.img.startsWith('/') ? h.img : `/assets/${h.img}`} alt={h.title} className="h-full w-full object-cover" /></div>
                 <div className="space-y-1 p-6">
                   <h3 className="font-bold">{h.title}</h3>
                   <p className="text-xs font-semibold text-muted">{h.meta}</p>
@@ -171,6 +171,31 @@ export default function Home() {
           </article>
         ))}
       </section>
+
+      {annexes.length > 0 && (
+        <section className="container-page pb-12">
+          <span className="text-[11px] font-semibold uppercase tracking-widest text-brand">Sites annexes</span>
+          <h2 className="mt-1 font-display text-[28px] font-bold lg:text-4xl">Nos annexes près de chez vous</h2>
+          <p className="mt-2 max-w-2xl text-muted">En plus du centre principal, {school.name} est présent dans plusieurs quartiers de Lomé et des environs.</p>
+          <ul className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {annexes.map((a) => (
+              <li key={a.name}>
+                <Link to="/centres" className="group block overflow-hidden rounded-md border border-line bg-white transition-shadow hover:shadow-md">
+                  {a.img ? (
+                    <img src={a.img} alt={`Annexe de ${a.name}`} loading="lazy" style={{ objectPosition: 'center 30%' }} className="aspect-[16/9] w-full object-cover sm:aspect-[4/3]" />
+                  ) : (
+                    <div className="flex aspect-[16/9] w-full items-center justify-center bg-surface-low sm:aspect-[4/3]"><Icon name="location_on" className="text-5xl text-brand" /></div>
+                  )}
+                  <span className="flex items-center justify-between gap-2 p-4 font-semibold group-hover:text-brand">
+                    <span className="inline-flex items-center gap-2"><Icon name="location_on" className="text-xl text-brand" />Annexe de {a.name}</span>
+                    <Icon name="arrow_forward" className="text-lg" />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <section className="border-t border-line bg-surface-low">
         <div className="container-page grid grid-cols-1 items-center gap-10 py-10 lg:grid-cols-12">
