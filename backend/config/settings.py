@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "actualites",
     "inscriptions",
     "contact",
+    "panel",
 ]
 
 MIDDLEWARE = [
@@ -146,7 +147,7 @@ REST_FRAMEWORK = {
     + (["rest_framework.renderers.BrowsableAPIRenderer"] if DEBUG else []),
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "DEFAULT_PAGINATION_CLASS": None,
-    "DEFAULT_THROTTLE_RATES": {"forms": env("FORM_THROTTLE_RATE", "30/hour")},
+    "DEFAULT_THROTTLE_RATES": {"forms": env("FORM_THROTTLE_RATE", "30/hour"), "panel_login": "10/minute"},
     "NUM_PROXIES": int(env("NUM_PROXIES", "0")) if env("NUM_PROXIES") else None,
     "EXCEPTION_HANDLER": "core.api.exception_handler",
 }
@@ -154,6 +155,9 @@ REST_FRAMEWORK = {
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
 CORS_URLS_REGEX = r"^/api/.*$"
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS") + ([f"https://{RENDER_HOST}"] if RENDER_HOST else [])
+
+# Durée de connexion à l'espace d'administration (en secondes) : 12 h par défaut
+PANEL_TOKEN_MAX_AGE = int(env("PANEL_TOKEN_MAX_AGE", str(12 * 3600)))
 
 # --- E-mails ----------------------------------------------------------------------
 EMAIL_BACKEND = env("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")

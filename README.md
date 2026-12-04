@@ -25,6 +25,23 @@ npm run dev                                               # http://localhost:517
 ```
 `seed_site` peut être relancé sans danger : il n'écrase pas ce que vous avez modifié (sauf avec `--force`).
 
+## Espace d'administration de l'équipe (`/espace-admin`)
+Une interface simple, pensée pour le téléphone, séparée de l'administration technique de Django (`/admin/`). Adresse : `https://votre-site/espace-admin` (non indexée, sans lien sur le site public).
+
+| Page | Ce qu'on y fait |
+|---|---|
+| Tableau de bord | nouveaux dossiers et messages, prochaine rentrée, raccourcis ; se met à jour toutes les minutes |
+| Préinscriptions | lire chaque dossier, appeler / WhatsApp / e-mail en un clic, changer le statut (Nouveau → Contacté → Confirmé…), ajouter une note, rechercher, filtrer, exporter vers Excel |
+| Messages | lire les messages du formulaire Contact, répondre par e-mail ou téléphone, marquer « traité » |
+| Actualités | **publier une actualité avec sa photo** (titre, texte, rubrique, date), la mettre « À la une », la masquer, la modifier, la supprimer. Elle apparaît tout de suite sur la page Actualités |
+| Dates de rentrée | ajouter, masquer ou supprimer une date ; une date passée disparaît d'elle-même du site |
+
+**Connexion.** Tout compte « équipe » (`is_staff`) peut se connecter. Le compte créé au démarrage (`DJANGO_SUPERUSER_USERNAME` / `_PASSWORD`) fonctionne. Pour ajouter un collègue : `/admin/` → *Utilisateurs* → *Ajouter*, puis cocher **Statut équipe**. La session dure 12 h (`PANEL_TOKEN_MAX_AGE`, en secondes) ; changer un mot de passe déconnecte ce compte partout. Les tentatives de connexion sont limitées à 10 par minute et par adresse IP.
+
+**Photos.** Elles sont réduites avant l'envoi (économie de données mobiles), puis optimisées par le serveur (1600 px maximum, JPEG). Sur Render, configurez `CLOUDINARY_URL` : sans cela les photos disparaissent à chaque redémarrage.
+
+L'API correspondante est sous `/api/panel/` (réservée aux comptes équipe, jeton `Authorization: Bearer …`).
+
 ## Administration (`/admin/`)
 | Menu | Usage |
 |---|---|
@@ -60,7 +77,7 @@ Protections : limite d'envoi par IP (`FORM_THROTTLE_RATE`, 30/heure par défaut 
 
 ## Tests
 ```bash
-cd backend && DJANGO_DEBUG=1 python manage.py test      # 34 tests
+cd backend && DJANGO_DEBUG=1 python manage.py test      # 58 tests
 cd frontend && npm run build                            # TypeScript + build
 ```
 

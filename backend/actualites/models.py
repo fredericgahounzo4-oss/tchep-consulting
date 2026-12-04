@@ -1,4 +1,5 @@
 from django.db import models
+from django.db.models import F
 from django.utils.text import slugify
 
 
@@ -37,7 +38,7 @@ class Event(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        ordering = ["order", "-date", "-id"]
+        ordering = ["order", F("date").desc(nulls_last=True), "-id"]
         verbose_name = "événement"
         verbose_name_plural = "événements"
 

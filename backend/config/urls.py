@@ -24,6 +24,7 @@ api = [
     path("", include(router.urls)),
     path("", include("inscriptions.urls")),
     path("", include("contact.urls")),
+    path("panel/", include("panel.urls")),
 ]
 
 urlpatterns = [
