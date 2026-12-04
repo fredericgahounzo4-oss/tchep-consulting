@@ -6,7 +6,7 @@ import { useDashboard, useSession } from './session'
 const BASE = '/espace-admin'
 
 export default function Shell() {
-  const { session, logout } = useSession()
+  const { logout } = useSession()
   const { data } = useDashboard()
   const [open, setOpen] = useState(false)
   const c = data?.counts
@@ -31,7 +31,6 @@ export default function Shell() {
       ))}
       <div className="mt-auto space-y-1 border-t border-navy-line pt-3">
         <Link to="/" className="flex items-center gap-3 rounded px-3 py-2.5 text-sm text-muted-dark hover:bg-navy-elevated/60 hover:text-white"><Icon name="open_in_new" className="text-xl" />Voir le site</Link>
-        {session?.user.is_superuser && <a href="/admin/" className="flex items-center gap-3 rounded px-3 py-2.5 text-sm text-muted-dark hover:bg-navy-elevated/60 hover:text-white"><Icon name="settings" className="text-xl" />Administration avancée</a>}
         <button type="button" onClick={logout} className="flex w-full items-center gap-3 rounded px-3 py-2.5 text-left text-sm text-muted-dark hover:bg-navy-elevated/60 hover:text-white"><Icon name="logout" className="text-xl" />Se déconnecter</button>
       </div>
     </nav>

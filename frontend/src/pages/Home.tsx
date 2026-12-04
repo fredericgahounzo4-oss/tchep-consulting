@@ -14,9 +14,9 @@ const HIGHLIGHTS = [
 
 const THUMBS = [
   ['/formations/comptabilite-pratique-audit-finance-formation.jpg', 'Comptabilité pratique'],
-  ['visite-port-lome.jpg', 'Transport & transit'],
-  ['salle-informatique.jpg', 'Informatique'],
-  ['pratique-cuisine.jpg', 'Cuisine & pâtisserie'],
+  ['transport-transit.jpg', 'Transport & transit'],
+  ['salle-informatique-tc.jpg', 'Informatique'],
+  ['cuisine-classe.jpg', 'Cuisine & pâtisserie'],
   ['secretariat-medical.jpg', 'Secrétariat médical'],
   ['hotesse-accueil.jpg', 'Hôtesse d’accueil'],
 ]
@@ -62,7 +62,7 @@ export default function Home() {
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
               {THUMBS.map(([img, t]) => (
                 <div key={t} className="rounded border border-navy-line bg-navy-elevated p-1">
-                  <img src={img.startsWith('/') ? img : `/assets/${img}`} alt={t} className="mb-1 h-14 w-full rounded-sm object-cover" />
+                  <img src={img.startsWith('/') ? img : `/assets/${img}`} alt={t} style={{ objectPosition: 'center 25%' }} className="mb-1 h-14 w-full rounded-sm object-cover" />
                   <p className="text-[11px] font-semibold leading-tight">{t}</p>
                 </div>
               ))}
